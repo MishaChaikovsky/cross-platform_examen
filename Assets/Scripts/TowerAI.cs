@@ -26,6 +26,28 @@ public class TowerAI : MonoBehaviour
     {
         _rangeCollider = GetComponent<CircleCollider2D>();
         _sr = GetComponent<SpriteRenderer>();
+        BoxCollider2D clickCollider = GetComponent<BoxCollider2D>();
+        if (clickCollider == null)
+        {
+            clickCollider = gameObject.AddComponent<BoxCollider2D>();
+            clickCollider.isTrigger = false;
+
+            if (gameObject.name == "Tower_Race3")
+            {
+                clickCollider.offset = new Vector2(0.1f, 0.1f);
+                clickCollider.size = new Vector2(0.4f, 0.4f);
+            }
+            else if (gameObject.name == "Tower_Race3 (1)")
+            {
+                clickCollider.offset = new Vector2(0.27f, 0.20f);
+                clickCollider.size = new Vector2(0.64f, 0.73f);
+            }
+            else if (gameObject.name == "Tower_Race3 (2)")
+            {
+                clickCollider.offset = new Vector2(0.67f, -0.47f);
+                clickCollider.size = new Vector2(0.64f, 0.73f);
+            }
+        }
     }
 
     private void Update()
@@ -106,17 +128,17 @@ public class TowerAI : MonoBehaviour
 
     private void OnMouseDown()
     {
-        // перевіряємо що це саме батьківська вежа а не дочірній об'єкт
+        
         Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         RaycastHit2D[] hits = Physics2D.RaycastAll(mousePos, Vector2.zero);
 
-        // знаходимо найближчий хіт з TowerAI
+        
         foreach (RaycastHit2D hit in hits)
         {
             TowerAI tower = hit.collider.GetComponent<TowerAI>();
             if (tower != null && tower == this)
             {
-                // це наша вежа - виконуємо апгрейд
+                
                 DoUpgrade();
                 return;
             }
