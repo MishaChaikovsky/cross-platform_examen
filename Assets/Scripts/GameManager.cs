@@ -29,8 +29,8 @@ public class GameManager : MonoBehaviour
     public GameObject finalVictoryPanel;
 
     [Header("Pause Menu")]
-    public GameObject pausePanel; // ESC menüsü paneli
-    private bool isPaused = false; // Oyunun durup durmadığını takip eder
+    public GameObject pausePanel; 
+    private bool isPaused = false; 
 
     [Header("Castle Reference")]
     private BaseHealth castleHealth;
@@ -60,15 +60,15 @@ public class GameManager : MonoBehaviour
         if (notificationText != null) notificationText.gameObject.SetActive(false);
         if (victoryPanel != null) victoryPanel.SetActive(false);
         if (finalVictoryPanel != null) finalVictoryPanel.SetActive(false);
-        if (pausePanel != null) pausePanel.SetActive(false); // Başlangıçta Pause menüsünü gizle
+        if (pausePanel != null) pausePanel.SetActive(false); 
 
         UpdateUI();
     }
 
-    // --- ESC TUŞU KONTROLÜ ---
+    
     private void Update()
     {
-        // Eğer oyun bittiyse (kazanma veya kaybetme paneli açıksa) ESC tuşu çalışmasın
+        
         if ((victoryPanel != null && victoryPanel.activeSelf) ||
             (finalVictoryPanel != null && finalVictoryPanel.activeSelf) ||
             (gameOverPanel != null && gameOverPanel.activeSelf))
@@ -85,14 +85,14 @@ public class GameManager : MonoBehaviour
     {
         isPaused = true;
         if (pausePanel != null) pausePanel.SetActive(true);
-        Time.timeScale = 0f; // Oyunu dondur
+        Time.timeScale = 0f; 
     }
 
     public void ResumeGame()
     {
         isPaused = false;
         if (pausePanel != null) pausePanel.SetActive(false);
-        Time.timeScale = 1f; // Oyunu devam ettir
+        Time.timeScale = 1f; 
     }
     // -------------------------
 
@@ -161,6 +161,11 @@ public class GameManager : MonoBehaviour
             castleHealth.Heal(110);
             castleUpgradeLevel = 2;
             TriggerNotification("Upgraded to Level 2!\nCastle Health: 110");
+            PlayerPrefs.SetInt("CastleUpgradeLevel", 2);  
+            PlayerPrefs.Save();
+            var selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            if (selected != null)
+                selected.GetComponent<Button>().interactable = false;
         }
     }
 
@@ -172,6 +177,11 @@ public class GameManager : MonoBehaviour
             castleHealth.Heal(120);
             castleUpgradeLevel = 3;
             TriggerNotification("Upgraded to Level 3!\nCastle Health: 120");
+            PlayerPrefs.SetInt("CastleUpgradeLevel", 3);  
+            PlayerPrefs.Save();
+            var selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            if (selected != null)
+                selected.GetComponent<Button>().interactable = false;
         }
     }
 
@@ -183,6 +193,11 @@ public class GameManager : MonoBehaviour
             foreach (TowerAI tower in towers) tower.fireRate *= 1.5f;
             archerUpgradeLevel = 2;
             TriggerNotification("Upgraded to Level 2!\n1.5x Speed");
+            PlayerPrefs.SetInt("ArcherUpgradeLevel", 2);
+            PlayerPrefs.Save();
+            var selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            if (selected != null)
+                selected.GetComponent<Button>().interactable = false;
         }
     }
 
@@ -194,10 +209,15 @@ public class GameManager : MonoBehaviour
             foreach (TowerAI tower in towers) tower.damage += 5;
             archerUpgradeLevel = 3;
             TriggerNotification("Upgraded to Level 3!\nDamage +5");
+            PlayerPrefs.SetInt("ArcherUpgradeLevel", 3);
+            PlayerPrefs.Save();
+            var selected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+            if (selected != null)
+                selected.GetComponent<Button>().interactable = false;
         }
     }
 
-    private void TriggerNotification(string message)
+    public void TriggerNotification(string message)
     {
         if (notificationCoroutine != null) StopCoroutine(notificationCoroutine);
         notificationCoroutine = StartCoroutine(ShowNotification(message));
@@ -249,6 +269,9 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        PlayerPrefs.SetInt("ArcherUpgradeLevel", 1);
+        PlayerPrefs.SetInt("CastleUpgradeLevel", 1);
+        PlayerPrefs.Save();
     }
 
     public void QuitToMainMenu()

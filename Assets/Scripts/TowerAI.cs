@@ -102,36 +102,51 @@ public class TowerAI : MonoBehaviour
         }
     }
 
+    private bool _isUpgrading = false;
+
     private void OnMouseDown()
     {
-        // Upgrade for 20 gold (legacy logic, GameManager tiered logic is used for buttons)
-        if (_currentLevel < 3)
+        // перевіряємо що це саме батьківська вежа а не дочірній об'єкт
+        Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        RaycastHit2D[] hits = Physics2D.RaycastAll(mousePos, Vector2.zero);
+
+        // знаходимо найближчий хіт з TowerAI
+        foreach (RaycastHit2D hit in hits)
         {
-            if (GameManager.instance != null && GameManager.instance.SpendGold(20))
+            TowerAI tower = hit.collider.GetComponent<TowerAI>();
+            if (tower != null && tower == this)
             {
-                UpgradeTower();
-            }
-            else
-            {
-                Debug.Log("Insufficient Gold!");
+                // це наша вежа - виконуємо апгрейд
+                DoUpgrade();
+                return;
             }
         }
+    }
+
+    private void DoUpgrade()
+    {
+        Debug.Log("Tower clicked: " + gameObject.name + " Level: " + _currentLevel);
+        if (GameManager.instance == null) return;
+        if (_currentLevel >= 3) { GameManager.instance.TriggerNotification("Max level reached!"); return; }
+        if (GameManager.instance.SpendGold(20))
+        {
+            UpgradeTower();
+            GameManager.instance.TriggerNotification(gameObject.name + " upgraded to level " + _currentLevel + "!");
+        }
+        else GameManager.instance.TriggerNotification("Insufficient Gold!");
     }
 
     private void UpgradeTower()
     {
         _currentLevel++;
-
         if (upgradeSprites != null && _currentLevel - 1 < upgradeSprites.Length)
         {
             _sr.sprite = upgradeSprites[_currentLevel - 1];
         }
-
         if (_rangeCollider != null)
         {
             _rangeCollider.radius += rangeIncreasePerLevel;
         }
-
         damage += damageIncreasePerLevel;
     }
 }
